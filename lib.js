@@ -35,7 +35,7 @@
     return { key: key, rules: FAMILIES[key] };
   }
 
-  function root(n) { return ROOTS[n - 1]; }
+  function rootWord(n) { return ROOTS[n - 1]; }
 
   // How many of each atom the molecule has.
   function atoms(carbonCount, familyName) {
@@ -91,7 +91,7 @@
     var n = carbons(carbonCount);
     var f = family(familyName);
     var p = checkPosition(n, f, position);
-    var base = root(n);
+    var base = rootWord(n);
     if (!f.rules.needsPosition) {
       if (f.key === 'aldehyde') return base + 'an' + 'al';
       if (f.key === 'carboxylic acid') return base + 'an' + 'oic acid';

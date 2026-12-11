@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
+import vm from "node:vm";
+import { readFileSync } from "node:fs";
 
 const require = createRequire(import.meta.url);
 const N = require("../lib.js");
@@ -59,4 +61,13 @@ test("the atoms behind the formula", () => {
   assert.deepEqual(N.atoms(2, "aldehyde"), { C: 2, H: 4, O: 1 });
   assert.deepEqual(N.atoms(2, "amine"), { C: 2, H: 7, N: 1 });
   assert.equal(N.ROOTS.length, 10);
+});
+
+test("the file defines the global the page calls, with no module in sight", () => {
+  const source = readFileSync(new URL("../lib.js", import.meta.url), "utf8");
+  const context = vm.createContext({});
+  vm.runInContext(source, context);
+  assert.equal(typeof context.OrganicNomenclature, "object", "the page calls this name");
+  assert.equal(context.OrganicNomenclature.formula(2, "alcohol"), "C2H6O");
+  assert.equal(context.OrganicNomenclature.iupacName(4, "alkene", 1), "but-1-ene");
 });
