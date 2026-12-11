@@ -1,0 +1,12 @@
+{
+  "name": "amer-karim-organic-nomenclature",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Organic nomenclature by Amer Karim: the IUPAC name of a simple organic molecule with its position, the molecular formula and the molar mass",
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test"
+  },
+  "license": "MIT",
+  "author": "Amer Karim"
+}

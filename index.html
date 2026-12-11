@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amer Karim — Organic Nomenclature</title>
+<style>
+:root{--ink:#13212c;--muted:#5b7085;--line:#d8e1e8;--bg:#f5f8fa;--accent:#0b6f9c;--warn:#a3231b}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+header{background:var(--ink);color:#fff;padding:18px 20px}
+header h1{margin:0;font-size:1.25rem}
+header p{margin:4px 0 0;color:#b9cddc;font-size:.9rem}
+main{max-width:920px;margin:0 auto;padding:18px}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+h2{margin:0 0 10px;font-size:1.05rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+label{display:block;font-weight:600;font-size:.88rem;margin-bottom:4px}
+input,select{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fbfdfe;direction:ltr;text-align:left}
+.hint{color:var(--muted);font-size:.82rem;margin:6px 0 0}
+button{font:inherit;font-weight:600;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 18px;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:8px}
+th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:right}
+td.num{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left}
+.err{color:var(--warn);font-weight:600}
+.big{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left;background:#f0f7fb;border-radius:8px;padding:10px;margin-top:10px;font-size:1.05rem}
+footer{color:var(--muted);font-size:.82rem;text-align:center;padding:8px 0 24px}
+</style>
+<header>
+  <h1>Amer Karim — Organic Nomenclature</h1>
+  <p>اسم المركب بالقواعد، وصيغته الجزيئية، وكتلته المولية</p>
+</header>
+<main>
+<section>
+  <h2>1) اسم المركب وصيغته</h2>
+  <div class="grid">
+    <div><label for="cn">عدد ذرات الكربون</label><input id="cn" value="4"></div>
+    <div><label for="fam">العائلة</label>
+      <select id="fam">
+        <option value="alkane">ألكان</option>
+        <option value="alkene">ألكين</option>
+        <option value="alkyne">ألكاين</option>
+        <option value="alcohol">كحول</option>
+        <option value="aldehyde">ألدهيد</option>
+        <option value="ketone">كيتون</option>
+        <option value="carboxylic acid">حمض كربوكسيلي</option>
+        <option value="amine">أمين</option>
+      </select>
+    </div>
+    <div><label for="pos">الموضع</label><input id="pos" value="1"></div>
+  </div>
+  <p class="hint">الألكين والألكاين والكحول والكيتون والأمين بيهم موضع، والألدهيد والحمض رقمهم 1 دايماً.</p>
+  <p style="margin-top:12px"><button onclick="runName()">احسب</button></p>
+  <div id="nout"></div>
+</section>
+
+<section>
+  <h2>2) الصيغة والكتلة المولية</h2>
+  <div class="grid">
+    <div><label for="cn2">عدد ذرات الكربون</label><input id="cn2" value="2"></div>
+    <div><label for="fam2">العائلة</label>
+      <select id="fam2">
+        <option value="alkane">ألكان</option>
+        <option value="alkene">ألكين</option>
+        <option value="alkyne">ألكاين</option>
+        <option value="alcohol" selected>كحول</option>
+        <option value="aldehyde">ألدهيد</option>
+        <option value="ketone">كيتون</option>
+        <option value="carboxylic acid">حمض كربوكسيلي</option>
+        <option value="amine">أمين</option>
+      </select>
+    </div>
+  </div>
+  <p style="margin-top:12px"><button onclick="runFormula()">احسب</button></p>
+  <div id="fout"></div>
+</section>
+<footer>Amer Karim · التسمية العضوية · أول 10 ذرات كربون في السلسلة</footer>
+</main>
+<script src="lib.js"></script>
+<script>
+function row(t, v) { return '<tr><th>' + t + '</th><td class="num">' + v + '</td></tr>'; }
+function show(id, rows) { document.getElementById(id).innerHTML = '<table>' + rows.join('') + '</table>'; }
+function fail(id, e) { document.getElementById(id).innerHTML = '<p class="err">' + e.message + '</p>'; }
+function num(x, d) { return Number(x).toLocaleString('en-US', { maximumFractionDigits: d === undefined ? 4 : d }); }
+function v(id) { return document.getElementById(id).value; }
+
+function runName() {
+  try {
+    var name = OrganicNomenclature.iupacName(v('cn'), v('fam'), v('pos'));
+    show('nout', [
+      row('الاسم', name),
+      row('الصيغة', OrganicNomenclature.formula(v('cn'), v('fam'))),
+      row('الكتلة المولية (g/mol)', num(OrganicNomenclature.molarMass(v('cn'), v('fam'))))
+    ]);
+    document.getElementById('nout').innerHTML += '<div class="big">' + name + ' &nbsp; ' + OrganicNomenclature.formula(v('cn'), v('fam')) + '</div>';
+  } catch (e) { fail('nout', e); }
+}
+
+function runFormula() {
+  try {
+    var a = OrganicNomenclature.atoms(v('cn2'), v('fam2'));
+    var rows = [];
+    for (var k in a) if (Object.prototype.hasOwnProperty.call(a, k)) rows.push(row(k, num(a[k])));
+    rows.push(row('الصيغة', OrganicNomenclature.formula(v('cn2'), v('fam2'))));
+    rows.push(row('الكتلة المولية (g/mol)', num(OrganicNomenclature.molarMass(v('cn2'), v('fam2')))));
+    show('fout', rows);
+  } catch (e) { fail('fout', e); }
+}
+</script>
+</html>
